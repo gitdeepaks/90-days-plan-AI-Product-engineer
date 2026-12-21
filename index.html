@@ -2001,6 +2001,18 @@
           dayN(+i).tasks.forEach(function (tk) { if (tk.k === c[1]) g.tasks.push({ k: tk.k, title: tk.title, note: tk.note }); });
           if (g.tasks.length) { sd.groups.push(g); focus.push(c[1] === "dsa" ? "+ " + g.tasks[0].title.replace(/^Namaste DSA: /, "") : "+ stories"); }
         });
+        /* weekend load: Saturday keeps both days' DSA and topics, the second day's lab and resume defense become optional;
+           a checkpoint Sunday makes the weekly mock optional, because the checkpoint is itself a timed test */
+        var opt = { label: "", tasks: [] };
+        if (wd === 6 && sd.groups.length > 1) {
+          opt.label = "Optional on Saturday: skipped labs roll over after 31 Jan, defense topics come back in mocks";
+          sd.groups[1].tasks = sd.groups[1].tasks.filter(function (x) { if (x.k === "lab" || x.k === "def") { opt.tasks.push(x); return false; } return true; });
+        }
+        if (wd === 0 && hasCheck) {
+          opt.label = "Optional this Sunday: the checkpoint is your timed test";
+          sd.groups.forEach(function (g) { g.tasks = g.tasks.filter(function (x) { if (x.k === "mock") { opt.tasks.push(x); return false; } return true; }); });
+        }
+        if (opt.tasks.length) sd.groups.push(opt);
         var ft = freeTask(sd.date, wd); if (ft) sd.groups.push({ label: "Outside the tracker", tasks: [ft] });
         sd.groups.forEach(function (g) { sd.starts.push(sd.tasks.length); g.tasks.forEach(function (x) { sd.tasks.push(x); }); });
         sd.work = sd.idxs.some(function (i) { return dayN(i).kind === "work"; });
@@ -2090,7 +2102,10 @@
         "Revision days 81 and 88: their story practice moved to Sun 24 Jan and Sun 31 Jan.",
         "Voice Interviewer build tasks are dropped (you moved to improving your existing products). NewCode eval tasks are already built (eval runner, tracing, model comparison, CI), so they're gone too.",
         "Design principles and LLD no longer use Start.dev: each lesson says what to cover, and Claude teaches it with an exercise and a review.",
-        "New every day except Sunday: a 90-minute freelance block. Week 1 builds the profiles, then it's proposals."].forEach(function (x) { var li = document.createElement("li"); li.textContent = x; mu.appendChild(li); });
+        "New every day except Sunday: a 90-minute freelance block. Week 1 builds the profiles, then it's proposals.",
+        "Weekends are lighter than two full days: on Saturday the second day's lab and resume defense are optional, and on a checkpoint Sunday the weekly mock is optional.",
+        "Flat weekend rule: Saturday's minimum is the DSA, Sunday's is the revisions and the mock. What's left from the weekend drops; it never piles onto Monday. Two flat weekends in a row means the plan is wrong, not you: tell Claude and we cut it.",
+        "Slip budget: if the sprint runs a few days past 31 Jan, that's fine. Applications and interviews run from today and don't wait for day 90."].forEach(function (x) { var li = document.createElement("li"); li.textContent = x; mu.appendChild(li); });
       mv.appendChild(mu); sec.appendChild(mv);
       for (var w = 0; w < 6; w++) {
         var days = SDAYS.filter(function (sd) { return sd.week === w; }), c = 0, n = 0, hasToday = false;
@@ -2144,7 +2159,10 @@
       su.querySelector("b").textContent = sd.focus; su.querySelector(".sumtxt span").textContent = tag;
       det.appendChild(su);
       var ul = document.createElement("ul"); ul.className = "tasks";
-      if (sd.work) { var mn = document.createElement("li"); mn.className = "minline"; mn.textContent = "Minimum day? Do the DSA block (revisions due, one problem, a 3-line note) and the post. Nothing else is required."; ul.appendChild(mn); }
+      var minText = wd === 6 ? "Flat Saturday? Do only the DSA (both days' problems, 3-line notes). The topics move to Sunday afternoon; everything else waits." :
+        wd === 0 ? "Flat Sunday? Do only the revisions due and the mock (or the checkpoint). Anything else from this weekend drops; don't push it onto Monday." :
+        "Minimum day? Do the DSA block (revisions due, one problem, a 3-line note) and the post. Nothing else is required.";
+      var mn = document.createElement("li"); mn.className = "minline"; mn.textContent = minText; ul.appendChild(mn);
       var i = 0;
       sd.groups.forEach(function (g, gi) {
         if (!g.tasks.length) return;
