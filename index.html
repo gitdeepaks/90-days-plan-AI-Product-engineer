@@ -1061,6 +1061,80 @@
       margin-top: 6px;
       overflow-x: auto
     }
+
+    .chal {
+      background: var(--tint);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 0 0 18px
+    }
+
+    .chal b,
+    .chal-dlg b {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 4px
+    }
+
+    .chal p,
+    .chal-dlg p {
+      margin: 0
+    }
+
+    .chal.ok {
+      border-color: var(--done)
+    }
+
+    .chal-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px
+    }
+
+    .chal-btn {
+      font: inherit;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1.5px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center
+    }
+
+    .chal-btn.main {
+      background: var(--accent);
+      color: var(--surface)
+    }
+
+    .chal-link {
+      grid-column: 1 / -1;
+      justify-self: start;
+      display: inline-block;
+      white-space: nowrap;
+      margin: 6px 0 0 36px;
+      color: var(--accent);
+      font-weight: 700
+    }
+
+    .chal-dlg {
+      width: min(440px, calc(100vw - 32px));
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 22px;
+      background: var(--surface);
+      color: var(--ink)
+    }
+
+    .chal-dlg::backdrop {
+      background: rgba(10, 16, 22, .6)
+    }
   </style>
 </head>
 
@@ -1071,6 +1145,9 @@
       <b>40-day sprint, Mon 21 Dec 2026 to Sun 31 Jan 2027</b>: one tracker day on weekdays, two on Saturday, the mock
       day and revision day together on Sunday. Open today, do the blocks, tick them off. That's the whole system.
     </p>
+
+    <div id="chal-banner"></div>
+    <dialog id="chal-dlg" class="chal-dlg" aria-labelledby="chal-dlg-t"></dialog>
 
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-plan" aria-controls="view-plan" type="button">Daily plan</button>
@@ -1927,7 +2004,7 @@
       81: ["2027-01-24", "story", "revision day 81"], 88: ["2027-01-31", "story", "revision day 88"]
     };
     var SPRINT_SKIP = { 72: "Christmas light day", 79: "New Year's Day light day" };
-    var SPRINT_TIME = { dsa: "6:00", des: "9:00", hld: "9:00", db: "9:00", js: "9:00", react: "9:00", lab: "10:30", post: "12:00", apps: "12:15", def: "12:45", free: "2:00", build: "3:30" };
+    var SPRINT_TIME = { dsa: "6:00", des: "9:00", hld: "9:00", db: "9:00", js: "9:00", react: "9:00", chal: "10:30", lab: "10:30", post: "12:00", apps: "12:15", def: "12:45", free: "2:00", build: "3:30" };
     T.free = { label: "Freelance, 90 min", color: "var(--free)", time: "2:00" };
 
     var TEACH = " No Start.dev: say \"teach me: ";
@@ -1959,8 +2036,22 @@
       return t("free", "Freelance: 3 to 5 tailored proposals", "Upwork first. Say \"proposal\" with the job link and Claude drafts it: their problem in one line, how you'd solve it, one relevant project with a number, a question back. You read, edit and submit. Upwork Connects cost money, so only jobs that fit. Log each one.");
     }
 
+    /* ---------- ChaiCode Labs 15-day JavaScript challenge, 27 Dec 2026 to 10 Jan 2027 ----------
+       It takes the JS/TS half of the lab block for those days. The paused JS/TS lab chapters continue from 11 Jan. */
+    var CHAL_URL = "https://labs.chaicode.com/challenge/javascript-journey-in-fifteen-days";
+    var CHAL_START = "2026-12-27", CHAL_END = "2027-01-10";
+    var CHAL_CH = ["Pipelines", "Immutable paths", "Undo and redo", "Retry with back-off", "Task pool", "Schema validator", "Log streams", "Produce", "Signals", "A filter language", "Test runner", "Bundler", "Keyed list diff", "Hooks runtime", "Tiny Redis"];
+    var CHAL_MOCK = { "2027-01-03": "Take AI mock interview 1 of 2 today; it can be this week's timed mock.", "2027-01-07": "Take AI mock interview 2 of 2 today, in the free 9:00 slot. The last possible day is 10 Jan." };
+    T.chal = { label: "JS challenge", color: "var(--js)", time: "10:30" };
+    function chalDay(date) { return date >= CHAL_START && date <= CHAL_END ? diffDays(CHAL_START, date) + 1 : 0; }
+    function chalTask(date, wd) {
+      var n = chalDay(date);
+      var x = t("chal", "JS challenge day " + n + " of 15: " + CHAL_CH[n - 1] + ", plus 1 DSA problem on LeetLab", "Finish before 5 PM; the hard limit is 11:59 PM, and one missed day ends the challenge. The chapter must pass \"Check all tasks\". For the DSA part, use today's tracker problem if LeetLab has it, otherwise any new one there. " + (wd === 0 ? "Sundays have no post block, so write a short post about this chapter. " : "") + "Add your post's link on the challenge page." + (CHAL_MOCK[date] ? " " + CHAL_MOCK[date] : ""));
+      x.link = CHAL_URL; return x;
+    }
+
     var RANK = { dsa: 1, des: 2, hld: 2, db: 2, js: 2, react: 2, lab: 3, post: 4, apps: 5, def: 6, build: 7 };
-    var SDAYS = [], SDAY_OF = {};
+    var SDAYS = [], SDAY_OF = {}, CHAL_LEFT = [];
     (function buildSprint() {
       function dayN(i) { return ALL[i - 1]; }
       function shortTopic(s) { var c = s.indexOf(":"); return c > 0 && c < 40 ? s.slice(0, c) : s; }
@@ -2013,11 +2104,27 @@
           sd.groups.forEach(function (g) { g.tasks = g.tasks.filter(function (x) { if (x.k === "mock") { opt.tasks.push(x); return false; } return true; }); });
         }
         if (opt.tasks.length) sd.groups.push(opt);
+        if (chalDay(sd.date)) {
+          var ct = chalTask(sd.date, wd), g0 = sd.groups[0].tasks, at = 0;
+          if (wd !== 0) { at = g0.findIndex(function (x) { return x.k === "lab"; }); if (at < 0) at = g0.length; }
+          g0.splice(at, 0, ct);
+          sd.groups.forEach(function (g) { g.tasks.forEach(function (x) { if (x.k === "post") x.note = (x.note ? x.note + " " : "") + "Then add the post's link on the JS challenge page."; }); });
+        }
         var ft = freeTask(sd.date, wd); if (ft) sd.groups.push({ label: "Outside the tracker", tasks: [ft] });
         sd.groups.forEach(function (g) { sd.starts.push(sd.tasks.length); g.tasks.forEach(function (x) { sd.tasks.push(x); }); });
         sd.work = sd.idxs.some(function (i) { return dayN(i).kind === "work"; });
         sd.focus = focus.join(" · ");
       });
+      /* pause the JS/TS lab chapters during the challenge, then continue them in the same order */
+      var SEP = " \u00b7 JS/TS: ", queue = [], labs = [];
+      SDAYS.forEach(function (sd) { if (sd.date >= CHAL_START) sd.tasks.forEach(function (x) { if (x.k === "lab" && x.title.indexOf(SEP) > 0) { labs.push([sd, x]); queue.push(x.title.split(SEP)[1]); } }); });
+      labs.forEach(function (p) {
+        var ai = p[1].title.split(SEP)[0];
+        if (chalDay(p[0].date)) { p[1].title = ai; p[1].note = "The JS/TS half of this block is the 15-day challenge until 10 Jan. " + p[1].note.replace("AI chapters first while you're fresh, then the JS/TS ones. ", ""); }
+        else p[1].title = ai + (queue.length ? SEP + queue.shift() : "");
+      });
+      CHAL_LEFT = queue;
+      if (queue.length) SDAYS.forEach(function (sd) { sd.tasks.forEach(function (x) { if (x.k === "lab" && /after Day 90/.test(x.title)) x.note += " Also paused for the JS challenge: " + queue[0] + " up to " + queue[queue.length - 1] + "."; }); });
     })();
 
     /* ---------- state ---------- */
@@ -2043,7 +2150,7 @@
     function weekStart(s) { var d = parse(s), w = d.getDay(), back = w === 0 ? 6 : w - 1; d.setDate(d.getDate() - back); return iso(d); }
     function renderLegend() {
       var l = document.getElementById("legend"); l.innerHTML = "";
-      ["dsa", "des", "hld", "db", "lab", "post", "apps", "def", "free", "story", "build"].forEach(function (k) { var s = document.createElement("span"); s.innerHTML = '<i class="dot" style="background:' + T[k].color + '"></i>'; s.appendChild(document.createTextNode(T[k].label.replace(", no AI", ""))); l.appendChild(s); });
+      ["dsa", "des", "hld", "db", "lab", "chal", "post", "apps", "def", "free", "story", "build"].forEach(function (k) { var s = document.createElement("span"); s.innerHTML = '<i class="dot" style="background:' + T[k].color + '"></i>'; s.appendChild(document.createTextNode(T[k].label.replace(", no AI", ""))); l.appendChild(s); });
       var x = document.createElement("span"); x.textContent = "Dashed = mock, bold = checkpoint, faded = no date of its own in the sprint"; l.appendChild(x);
     }
     var firstPlan = true;
@@ -2056,7 +2163,59 @@
       var wt = su.querySelector(".wt"); wt.textContent = title; var sm = document.createElement("small"); sm.textContent = sub; wt.appendChild(sm);
       wd.appendChild(su); return wd;
     }
+    /* ---------- challenge reminder: banner, pop-up on open, browser notification ---------- */
+    function chalState() {
+      var d = todayISO(), n = chalDay(d); if (!n) return { date: d, n: 0 };
+      var sd = SDAYS.filter(function (x) { return x.date === d; })[0], i = sd.tasks.findIndex(function (x) { return x.k === "chal"; });
+      return { date: d, n: n, key: skey(sd, i), done: !!ticks[skey(sd, i)], ch: CHAL_CH[n - 1], mock: CHAL_MOCK[d] || "" };
+    }
+    function chalLink(text) { var a = document.createElement("a"); a.className = "chal-btn main"; a.href = CHAL_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = text; return a; }
+    function chalButton(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "chal-btn"; b.textContent = text; b.onclick = fn; return b; }
+    function renderChal() {
+      var w = document.getElementById("chal-banner"), s = chalState(); w.innerHTML = "";
+      if (s.date > CHAL_END) return;
+      var box = document.createElement("div"), h = document.createElement("b"), p = document.createElement("p"), row = document.createElement("div");
+      box.className = "chal" + (s.done ? " ok" : ""); row.className = "chal-row";
+      if (!s.n) {
+        var left = diffDays(s.date, CHAL_START);
+        h.textContent = "15-day JavaScript challenge starts " + (left === 1 ? "tomorrow" : "in " + left + " days");
+        p.textContent = "Day 1 is Sun 27 Dec: " + CHAL_CH[0] + ". Do it first thing in the morning.";
+      } else if (s.done) {
+        h.textContent = "JS challenge day " + s.n + " of 15 is done";
+        p.textContent = s.n < 15 ? "Tomorrow: " + CHAL_CH[s.n] + ". Is today's post link on the challenge page?" : "That was the last one. Check that both mock interviews and all your post links are in.";
+      } else {
+        h.textContent = "JS challenge day " + s.n + " of 15: " + s.ch;
+        p.textContent = "1 chapter and 1 DSA problem, before 11:59 PM tonight. No spare days. " + s.mock;
+      }
+      row.appendChild(chalLink(s.n && !s.done ? "Open today's challenge" : "Open the challenge page"));
+      if (s.n && !s.done) row.appendChild(chalButton("Mark as done", function () { ticks[s.key] = true; save(); render(); }));
+      if ("Notification" in window && Notification.permission === "default") row.appendChild(chalButton("Turn on notifications", function () { Notification.requestPermission().then(renderChal); }));
+      box.appendChild(h); box.appendChild(p); box.appendChild(row); w.appendChild(box);
+    }
+    function chalPopup() {
+      var s = chalState(), d = document.getElementById("chal-dlg"); if (!s.n || s.done || d.open || !d.showModal) return;
+      d.innerHTML = '<b id="chal-dlg-t"></b><p></p><div class="chal-row"></div>';
+      d.querySelector("b").textContent = "Day " + s.n + " of 15: " + s.ch;
+      d.querySelector("p").textContent = "Your JavaScript challenge for today isn't ticked yet. " + s.mock;
+      var a = chalLink("Open today's challenge"); a.addEventListener("click", function () { d.close(); });
+      d.querySelector(".chal-row").appendChild(a); d.querySelector(".chal-row").appendChild(chalButton("Later", function () { d.close(); }));
+      if ("Notification" in window && Notification.permission === "default") d.querySelector(".chal-row").appendChild(chalButton("Turn on notifications", function () { var nb = this; Notification.requestPermission().then(function () { nb.remove(); renderChal(); }); }));
+      d.showModal();
+    }
+    function chalNotify(slot, text) {
+      var s = chalState(); if (!s.n || s.done || !("Notification" in window) || Notification.permission !== "granted") return;
+      var id = s.date + slot; try { if (localStorage.getItem("p90-chal-note") === id) return; localStorage.setItem("p90-chal-note", id); } catch (e) { }
+      try { var nt = new Notification("JS challenge day " + s.n + ": " + s.ch, { body: text, tag: "js-challenge" }); nt.onclick = function () { window.open(CHAL_URL, "_blank", "noopener"); nt.close(); }; } catch (e) { }
+    }
+    var chalSeen = todayISO();
+    function chalTick() {
+      if (todayISO() !== chalSeen) { chalSeen = todayISO(); render(); chalPopup(); }
+      var hr = new Date().getHours();
+      if (hr >= 20) chalNotify("pm", "Not ticked yet. It closes at 11:59 PM."); else if (hr >= 6) chalNotify("am", "Today's chapter and 1 DSA problem are open.");
+    }
+
     function render() {
+      renderChal();
       var today = todayISO(), total = 0, done = 0;
       ALL.slice(0, DONE_UPTO).forEach(function (d) { total += d.tasks.length; done += doneCount(d); });
       SDAYS.forEach(function (sd) { total += sd.tasks.length; done += sDone(sd); });
@@ -2102,6 +2261,7 @@
         "Revision days 81 and 88: their story practice moved to Sun 24 Jan and Sun 31 Jan.",
         "Voice Interviewer build tasks are dropped (you moved to improving your existing products). NewCode eval tasks are already built (eval runner, tracing, model comparison, CI), so they're gone too.",
         "Design principles and LLD no longer use Start.dev: each lesson says what to cover, and Claude teaches it with an exercise and a review.",
+        "27 Dec to 10 Jan: the 15-day JavaScript challenge replaces the JS/TS half of the lab block. Those lab chapters continue from 11 Jan, and " + CHAL_LEFT.length + " blocks of them move past 31 Jan.",
         "New every day except Sunday: a 90-minute freelance block. Week 1 builds the profiles, then it's proposals.",
         "Weekends are lighter than two full days: on Saturday the second day's lab and resume defense are optional, and on a checkpoint Sunday the weekly mock is optional.",
         "Flat weekend rule: Saturday's minimum is the DSA, Sunday's is the revisions and the mock. What's left from the weekend drops; it never piles onto Monday. Two flat weekends in a row means the plan is wrong, not you: tell Claude and we cut it.",
@@ -2136,12 +2296,13 @@
     }
     function taskLi(tk, id, on, showTime, onChange) {
       var info = T[tk.k], li = document.createElement("li"); li.className = "task" + (on ? " checked" : "");
-      var tm = showTime ? (SPRINT_TIME[tk.k] || "") : "";
+      var tm = showTime ? (tk.k === "lab" && /15-day challenge/.test(tk.note || "") ? "11:00" : SPRINT_TIME[tk.k] || "") : "";
       li.innerHTML = '<input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + '><label for="' + id + '"><span class="tk"><span class="tr" style="color:' + info.color + '"></span>' + (tm ? '<span>' + tm + '</span>' : '') + '</span><span class="tt"></span><div class="tn"></div></label>';
       li.querySelector(".tr").textContent = info.label;
       li.querySelector(".tt").textContent = tk.title;
       var tn = li.querySelector(".tn"); if (tk.note) tn.textContent = tk.note; else tn.remove();
       var pm = /^(?:Namaste DSA: )?LC (\d+)/.exec(tk.title || ""); if (pm && PREM[pm[1]]) { var pd = document.createElement("details"); pd.className = "prem"; var ps = document.createElement("summary"); ps.textContent = "📄 Read the full problem (Premium on LeetCode)"; pd.appendChild(ps); var pp = document.createElement("pre"); pp.textContent = PREM[pm[1]]; pd.appendChild(pp); li.appendChild(pd); }
+      if (tk.link) { var ln = document.createElement("a"); ln.className = "chal-link"; ln.href = tk.link; ln.target = "_blank"; ln.rel = "noopener"; ln.textContent = "Open the challenge"; li.appendChild(ln); }
       li.querySelector("input").addEventListener("change", onChange);
       return li;
     }
@@ -2162,7 +2323,7 @@
       var minText = wd === 6 ? "Flat Saturday? Do only the DSA (both days' problems, 3-line notes). The topics move to Sunday afternoon; everything else waits." :
         wd === 0 ? "Flat Sunday? Do only the revisions due and the mock (or the checkpoint). Anything else from this weekend drops; don't push it onto Monday." :
           "Minimum day? Do the DSA block (revisions due, one problem, a 3-line note) and the post. Nothing else is required.";
-      var mn = document.createElement("li"); mn.className = "minline"; mn.textContent = minText; ul.appendChild(mn);
+      var mn = document.createElement("li"); mn.className = "minline"; mn.textContent = minText + (chalDay(sd.date) ? " During the 15-day JS challenge, do that day's challenge too: it has no spare days." : ""); ul.appendChild(mn);
       var i = 0;
       sd.groups.forEach(function (g, gi) {
         if (!g.tasks.length) return;
@@ -2537,6 +2698,10 @@
         setSync("Synced to your account.");
       } catch (e) { }
     })();
+
+    chalPopup(); chalTick();
+    setInterval(chalTick, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) chalTick(); });
   </script>
 </body>
 
