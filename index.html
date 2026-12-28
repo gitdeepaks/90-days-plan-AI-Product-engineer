@@ -556,6 +556,14 @@
       border-top: 1px solid var(--line)
     }
 
+    .moved {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+      padding-left: 8px;
+      border-left: 3px solid var(--mock)
+    }
+
     .grp {
       font-size: 13px;
       font-weight: 700;
@@ -1166,6 +1174,7 @@
         <h2>Every day in the sprint</h2>
         <div class="sched">
           <b>6:00</b><span>DSA, 2 hours: revisions due first (day 1, day 3, day 7 recall), then today's problems</span>
+          <b>Until 10 Jan</b><span>6:00 is the JS challenge, DSA moves to 7:30</span>
           <b>9:00</b><span>Topic: LLD and design principles, HLD or database internals from the tracker day</span>
           <b>10:30</b><span>ChaiCode Labs, 90 minutes: AI chapters first, then JS/TS</span>
           <b>12:00</b><span>Post on LinkedIn and X: teach one thing you learned today, in English</span>
@@ -1888,7 +1897,7 @@
     }
     function labLeft(q, st) { var out = []; for (var j = st.i; j < q.length; j++) { var c = j === st.i && st.ch != null ? st.ch : q[j][2]; out.push(q[j][0] + (c > 1 ? " from ch " + c : "")); } return out; }
     /* ---------- build the 90 days ---------- */
-    var START = "2026-10-15", ALL = [], DAYOF = {};
+    var START = "2026-10-15", ALL = [], DAYOF = {}, LAB_JS_LEFT = [];
     (function () {
       var qi = { js: 0, react: 0, node: 0, fri: 0, des: 0, hld: 0, build: 0, build2: 0, mock: 0, story: 0, def: 0, co: 0, chai: 0 };
       var dq = [0, 0, 0], sq = [0, 0, 0], ni = 0;
@@ -1981,7 +1990,8 @@
         day.dsa.forEach(function (lc) { DAYOF[lc] = idx; });
         ALL.push(day);
       }
-      var lLeft = labLeft(LAB_AI, labAi).concat(labLeft(LAB_JS, labJs));
+      LAB_JS_LEFT = labLeft(LAB_JS, labJs);
+      var lLeft = labLeft(LAB_AI, labAi).concat(LAB_JS_LEFT);
       if (lLeft.length) { var last = ALL[ALL.length - 1]; last.tasks.push(t("lab", "ChaiCode Labs after Day 90: keep the same daily slot until the path is done", "Still to do: " + lLeft.join("; ") + ".")); }
     })();
 
@@ -2041,12 +2051,12 @@
     var CHAL_URL = "https://labs.chaicode.com/challenge/javascript-journey-in-fifteen-days";
     var CHAL_START = "2026-12-27", CHAL_END = "2027-01-10";
     var CHAL_CH = ["Pipelines", "Immutable paths", "Undo and redo", "Retry with back-off", "Task pool", "Schema validator", "Log streams", "Produce", "Signals", "A filter language", "Test runner", "Bundler", "Keyed list diff", "Hooks runtime", "Tiny Redis"];
-    var CHAL_MOCK = { "2027-01-03": "Take AI mock interview 1 of 2 today; it can be this week's timed mock.", "2027-01-07": "Take AI mock interview 2 of 2 today, in the free 9:00 slot. The last possible day is 10 Jan." };
+    var CHAL_MOCK = { "2026-12-29": "ChaiCode AI mock interview 1 of 2 is today.", "2027-01-08": "ChaiCode AI mock interview 2 of 2 is today. The last possible day is 10 Jan." };
     T.chal = { label: "JS challenge", color: "var(--js)", time: "10:30" };
     function chalDay(date) { return date >= CHAL_START && date <= CHAL_END ? diffDays(CHAL_START, date) + 1 : 0; }
     function chalTask(date, wd) {
       var n = chalDay(date);
-      var x = t("chal", "JS challenge day " + n + " of 15: " + CHAL_CH[n - 1] + ", plus 1 DSA problem on LeetLab", "Finish before 5 PM; the hard limit is 11:59 PM, and one missed day ends the challenge. The chapter must pass \"Check all tasks\". For the DSA part, use today's tracker problem if LeetLab has it, otherwise any new one there. " + (wd === 0 ? "Sundays have no post block, so write a short post about this chapter. " : "") + "Add your post's link on the challenge page." + (CHAL_MOCK[date] ? " " + CHAL_MOCK[date] : ""));
+      var x = t("chal", "JS challenge day " + n + " of 15: " + CHAL_CH[n - 1] + ", plus 1 DSA problem on LeetLab", "Finish before 5 PM; the hard limit is 11:59 PM, and one missed day ends the challenge. The chapter must pass \"Check all tasks\". For the DSA part, use today's tracker problem if LeetLab has it, otherwise any new one there. " + (wd === 0 ? "Sundays have no post block, so write a short post about this chapter. " : "") + "Add your post's link on the challenge page.")
       x.link = CHAL_URL; return x;
     }
 
@@ -2126,6 +2136,138 @@
       CHAL_LEFT = queue;
       if (queue.length) SDAYS.forEach(function (sd) { sd.tasks.forEach(function (x) { if (x.k === "lab" && /after Day 90/.test(x.title)) x.note += " Also paused for the JS challenge: " + queue[0] + " up to " + queue[queue.length - 1] + "."; }); });
     })();
+
+    /* ---------- re-plan of 28 Dec 2026 ----------
+       Changes days from 29 Dec on, after the sprint above is built. Ticks are stored by position ("s:<date>#<i>"),
+       so days up to 28 Dec must keep exactly the same tasks in the same order: they only get the notes in MOVED_NOTES. */
+    var REPLAN_START = "2026-12-29", REPLAN_QUEUE = "2027-01-11", DSA_MAX = 3, LAB_MAX = 2;
+    /* date -> task position -> where it went. Shown only while the task is unticked. */
+    var MOVED_NOTES = {
+      "2026-12-24": { 2: "Agents ch 5 and 6 are now on 29 and 30 Dec." },
+      "2026-12-25": { 2: "Agents ch 7 to 9 are now on 31 Dec, 1 Jan and 2 Jan." },
+      "2026-12-26": {
+        1: "Agents ch 10 to 12 are now on 2, 3 and 4 Jan.", 4: "Moved to 30 Dec.",
+        5: "LC 33 moved to 15 Jan, LC 162 to 18 Jan. LC 278 is dropped (same pattern as LC 153).",
+        6: "Moved to 11 Jan.", 7: "Agents ch 13 to 15 are now on 5, 6 and 7 Jan.", 8: "Moved to 31 Dec."
+      },
+      "2026-12-27": {
+        1: "LC 232 moved to 15 Jan, LC 20 to 18 Jan.", 5: "Moved to 12 Jan.", 6: "Moved to 12 Jan.", 7: "Moved to 14 Jan.",
+        8: "Moved to 16 Jan.", 9: "Moved to 13 Jan.", 10: "Moved to 3 Jan, inside the weekly review.", 11: "Moved to 17 Jan."
+      },
+      "2026-12-28": { 2: "Agents ch 16 to 18 are now on 8, 9 and 10 Jan." }
+    };
+    var AGENTS = {
+      "2026-12-29": "5", "2026-12-30": "6", "2026-12-31": "7", "2027-01-01": "8", "2027-01-02": "9\u201310", "2027-01-03": "11", "2027-01-04": "12",
+      "2027-01-05": "13", "2027-01-06": "14", "2027-01-07": "15", "2027-01-08": "16", "2027-01-09": "17", "2027-01-10": "18 (lab done)"
+    };
+    function rdef(title) { return RDEF.filter(function (x) { return x[0] === title; })[0][1]; }
+    var CATCHUP = {
+      "2026-12-30": ["def", "Resume defense: Bun and Hono, why this stack", rdef("Bun and Hono: why this stack")],
+      "2026-12-31": ["def", "Resume defense: Turborepo monorepo", rdef("Turborepo monorepo")],
+      "2027-01-11": ["db", "Write a deadlock yourself", INTERNALS["2026-11-19"][1]],
+      "2027-01-12": ["story", "NewCode in 10 minutes, then redraw the chat app HLD from memory", "Architecture, the hardest trade-off, what you'd change. Then 15 minutes on the chat app, and compare with your notes."],
+      "2027-01-13": ["des", "Oral test: design principles ch 1-7 and testability part 1", "Closed book, lots of why questions. Say \"test me on design principles\"."],
+      "2027-01-14": ["dsa", "Two unseen mediums in 60 minutes", "Say \"checkpoint\" and Claude picks them. They count as 2 of today's 3 problems."],
+      "2027-01-15": ["dsa", [33, 232]],
+      "2027-01-16": ["js", "Progressive practical, 90 minutes", "No notes, no AI."],
+      "2027-01-17": ["mock", "React mock: autocomplete in 60 minutes", "Score it on the rubric in the Interview map tab."],
+      "2027-01-18": ["dsa", [162, 20]]
+    };
+    var DSA_WAITING = [], LAB_WAITING = [], LC_DATE = { 278: "dropped" };
+    (function replan() {
+      var SEP = " \u00b7 JS/TS: ", queue = [], extraOver = [], evalsRag = { i: 0, ch: null }, labs = LAB_AI.slice(2);
+      function lcsOf(x) { return x.k === "dsa" ? (x.title.match(/LC \d+/g) || []).map(function (m) { return +m.slice(3); }) : []; }
+      function dsaTask(lcs, prefix) {
+        var pats = [], nl = lcs.map(function (lc) { if (pats.indexOf(Q[lc][3]) < 0) pats.push(Q[lc][3]); return NSLUG[lc]; }).filter(Boolean);
+        return t("dsa", prefix + lcs.map(qName).join(" and "), (nl.length ? "Namaste DSA first: " + nl.join(", ") + ". " : "") + "Pattern: " + pats.join(", ") + ". 20 minutes alone before any hint.");
+      }
+      /* keep the first "room" problems of a day where they are; returns the rest, in order */
+      function trimDsa(sd, room) {
+        var over = [];
+        sd.groups.forEach(function (g) {
+          g.tasks = g.tasks.map(function (x) {
+            var lcs = lcsOf(x); if (!lcs.length) return x;
+            var keep = lcs.slice(0, room); over = over.concat(lcs.slice(room)); room -= keep.length;
+            if (keep.length === lcs.length) return x;
+            return keep.length ? dsaTask(keep, /^Namaste DSA: /.test(x.title) ? "Namaste DSA: " : "") : null;
+          }).filter(Boolean);
+        });
+        return over;
+      }
+      function catchUp(date) {
+        var c = CATCHUP[date]; if (!c) return null;
+        var x = Array.isArray(c[1]) ? dsaTask(c[1], "Catch-up: ") : t(c[0], "Catch-up: " + c[1], c[2]);
+        x.time = ""; return x;
+      }
+      var days = SDAYS.filter(function (sd) { return sd.date >= REPLAN_START; });
+      var labNote = days[0].tasks.filter(function (x) { return x.k === "lab"; })[0].note;
+      days.forEach(function (sd) {
+        var chal = null, cu = catchUp(sd.date), before = sd.date < REPLAN_QUEUE, wd = parse(sd.date).getDay();
+        if (before) {
+          sd.groups.forEach(function (g) { g.tasks = g.tasks.filter(function (x) { if (x.k === "chal") chal = x; return x.k !== "chal" && x.k !== "lab"; }); });
+          queue = queue.concat(trimDsa(sd, 1));
+          sd.groups.forEach(function (g) {
+            g.tasks.forEach(function (x) {
+              if (x.k === "dsa") { x.time = "7:30"; x.note += " If LeetLab has it, solve it there: it then counts as the challenge's DSA problem. 2 problems today at most."; }
+              if (sd.date === "2027-01-03" && /^Weekly review/.test(x.title)) { x.title = "Weekly review, failure log and Phase 1 scorecard, 40 minutes"; x.note += " Phase 1 scorecard: tick the goals at the top of the plan and decide what changes next."; }
+            });
+          });
+          chal.title = "Cannot be missed: " + chal.title; chal.time = "6:00";
+          var lab = t("lab", "AI: Agents from scratch (TypeScript) ch " + AGENTS[sd.date], labNote); lab.time = "10:30";
+          /* work days keep the usual order (lab before the post); Sundays get the lab right after the challenge */
+          if (wd === 0) sd.groups.unshift({ label: "ChaiCode Labs", tasks: [lab] });
+          else { var g0 = sd.groups[0].tasks, at = g0.findIndex(function (x) { return x.k === "post"; }); g0.splice(at < 0 ? g0.length : at, 0, lab); }
+          sd.groups.unshift({ label: "First task of the day", tasks: [chal] });
+          var n = sd.date === "2026-12-29" ? 1 : sd.date === "2027-01-08" ? 2 : 0;
+          if (n) {
+            var mi = t("mock", "ChaiCode AI mock interview " + n + " of 2" + (n === 1 ? ", with a 10-minute warm-up" : ""), (n === 1 ? "Warm-up, 10 minutes: say your 90-second introduction out loud and one project with a number, then start. " : "") + "Take it from the JS challenge page. Write what to practise next into the failure log.");
+            mi.link = CHAL_URL; mi.time = ""; sd.groups.splice(1, 0, { label: "Also today", tasks: [mi] });
+          }
+        } else {
+          var used = cu && cu.k === "dsa" ? 2 : 0;
+          sd.groups.forEach(function (g) { g.tasks.forEach(function (x) { if (/^Two unseen mediums/.test(x.title)) used += 2; }); });
+          extraOver = extraOver.concat(trimDsa(sd, DSA_MAX - used)); sd.dsaUsed = used;
+          var first = true;
+          sd.groups.forEach(function (g) {
+            g.tasks.forEach(function (x) {
+              if (x.k !== "lab" || !/^AI: /.test(x.title)) return;
+              var js = x.title.split(SEP)[1], ai = first ? labTake(labs, evalsRag, LAB_MAX) : ""; first = false;
+              x.title = [ai && "AI: " + ai, js && "JS/TS: " + js].filter(Boolean).join(" \u00b7 ");
+              if (!ai) x.note = x.note.replace("AI chapters first while you're fresh, then the JS/TS ones. ", "");
+            });
+          });
+        }
+        if (cu) sd.groups.push({ label: "Catch-up from 26 and 27 Dec", tasks: [cu] });
+        sd.groups.forEach(function (g) {
+          g.tasks.forEach(function (x) {
+            if (x.k !== "free") return;
+            x.title = x.title.replace("3 to 5 tailored proposals", "1 to 2 tailored proposals");
+          });
+        });
+      });
+      /* queued problems fill the free places from 11 Jan; problems pushed out by the daily limit wait behind them */
+      queue = queue.concat(extraOver);
+      days.forEach(function (sd) {
+        if (sd.date >= REPLAN_QUEUE) {
+          var have = sd.dsaUsed; sd.groups.forEach(function (g) { if (!/^Catch-up/.test(g.label)) g.tasks.forEach(function (x) { have += lcsOf(x).length; }); });
+          var add = queue.splice(0, Math.max(0, DSA_MAX - have));
+          if (add.length) sd.groups.push({ label: "From the DSA queue", tasks: [dsaTask(add, "")] });
+        }
+        sd.tasks = []; sd.starts = [];
+        sd.groups.forEach(function (g) { sd.starts.push(sd.tasks.length); g.tasks.forEach(function (x) { sd.tasks.push(x); lcsOf(x).forEach(function (lc) { LC_DATE[lc] = sd.date; }); }); });
+      });
+      DSA_WAITING = queue; queue.forEach(function (lc) { LC_DATE[lc] = "waiting"; });
+      LAB_WAITING = labLeft(labs, evalsRag);
+      days[days.length - 1].tasks.forEach(function (x) {
+        if (x.k === "lab" && /after Day 90/.test(x.title)) x.note = x.note.replace(/^Still to do: .*?\.(?= Also paused|$)/, "Still to do: " + LAB_WAITING.concat(LAB_JS_LEFT).join("; ") + ".");
+      });
+    })();
+    /* the date a DSA problem is planned for now, or null when it has none */
+    function lcDate(q) { var d = LC_DATE[q.lc]; return d === "dropped" || d === "waiting" ? null : d || ALL[q.day - 1].date; }
+    function lcPlan(q) {
+      if (!q.day) return "Off plan";
+      var d = lcDate(q); return "Plan: Day " + q.day + " (" + (d ? fmtShort(d) : LC_DATE[q.lc] === "dropped" ? "dropped, same pattern as LC 153" : "no date yet, after 31 Jan") + ")";
+    }
 
     /* ---------- state ---------- */
     var ticks = {}, sheet = {};
@@ -2263,6 +2405,9 @@
         "Design principles and LLD no longer use Start.dev: each lesson says what to cover, and Claude teaches it with an exercise and a review.",
         "27 Dec to 10 Jan: the 15-day JavaScript challenge replaces the JS/TS half of the lab block. Those lab chapters continue from 11 Jan, and " + CHAL_LEFT.length + " blocks of them move past 31 Jan.",
         "New every day except Sunday: a 90-minute freelance block. Week 1 builds the profiles, then it's proposals.",
+        "Re-plan of 28 Dec: until 10 Jan the JS challenge comes first, with one Agents chapter (two on 2 Jan) and at most 2 DSA problems a day. From 11 Jan: catch-up tasks, Evals then RAG at most 2 chapters a day, and at most 3 DSA problems a day.",
+        "Not placed by 31 Jan, DSA (" + DSA_WAITING.length + "): " + DSA_WAITING.map(qName).join(", ") + ".",
+        "Not placed by 31 Jan, AI labs: " + LAB_WAITING.join("; ") + ".",
         "Weekends are lighter than two full days: on Saturday the second day's lab and resume defense are optional, and on a checkpoint Sunday the weekly mock is optional.",
         "Flat weekend rule: Saturday's minimum is the DSA, Sunday's is the revisions and the mock. What's left from the weekend drops; it never piles onto Monday. Two flat weekends in a row means the plan is wrong, not you: tell Claude and we cut it.",
         "Slip budget: if the sprint runs a few days past 31 Jan, that's fine. Applications and interviews run from today and don't wait for day 90."].forEach(function (x) { var li = document.createElement("li"); li.textContent = x; mu.appendChild(li); });
@@ -2294,15 +2439,16 @@
       wrap.appendChild(hs);
       if (firstPlan) { firstPlan = false; var el = document.querySelector("#view-plan .today-d"); if (el && !document.getElementById("view-plan").hidden) setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 60); }
     }
-    function taskLi(tk, id, on, showTime, onChange) {
+    function taskLi(tk, id, on, showTime, onChange, moved) {
       var info = T[tk.k], li = document.createElement("li"); li.className = "task" + (on ? " checked" : "");
-      var tm = showTime ? (tk.k === "lab" && /15-day challenge/.test(tk.note || "") ? "11:00" : SPRINT_TIME[tk.k] || "") : "";
+      var tm = showTime ? tk.time !== undefined ? tk.time : (tk.k === "lab" && /15-day challenge/.test(tk.note || "") ? "11:00" : SPRINT_TIME[tk.k] || "") : "";
       li.innerHTML = '<input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + '><label for="' + id + '"><span class="tk"><span class="tr" style="color:' + info.color + '"></span>' + (tm ? '<span>' + tm + '</span>' : '') + '</span><span class="tt"></span><div class="tn"></div></label>';
       li.querySelector(".tr").textContent = info.label;
       li.querySelector(".tt").textContent = tk.title;
       var tn = li.querySelector(".tn"); if (tk.note) tn.textContent = tk.note; else tn.remove();
+      if (moved && !on) { var mvd = document.createElement("div"); mvd.className = "moved"; mvd.textContent = moved; li.querySelector("label").appendChild(mvd); }
       var pm = /^(?:Namaste DSA: )?LC (\d+)/.exec(tk.title || ""); if (pm && PREM[pm[1]]) { var pd = document.createElement("details"); pd.className = "prem"; var ps = document.createElement("summary"); ps.textContent = "📄 Read the full problem (Premium on LeetCode)"; pd.appendChild(ps); var pp = document.createElement("pre"); pp.textContent = PREM[pm[1]]; pd.appendChild(pp); li.appendChild(pd); }
-      if (tk.link) { var ln = document.createElement("a"); ln.className = "chal-link"; ln.href = tk.link; ln.target = "_blank"; ln.rel = "noopener"; ln.textContent = "Open the challenge"; li.appendChild(ln); }
+      if (tk.link) { var ln = document.createElement("a"); ln.className = "chal-link"; ln.href = tk.link; ln.target = "_blank"; ln.rel = "noopener"; ln.textContent = tk.k === "mock" ? "Open the challenge page" : "Open the challenge"; li.appendChild(ln); }
       li.querySelector("input").addEventListener("change", onChange);
       return li;
     }
@@ -2320,7 +2466,7 @@
       su.querySelector("b").textContent = sd.focus; su.querySelector(".sumtxt span").textContent = tag;
       det.appendChild(su);
       var ul = document.createElement("ul"); ul.className = "tasks";
-      var minText = wd === 6 ? "Flat Saturday? Do only the DSA (both days' problems, 3-line notes). The topics move to Sunday afternoon; everything else waits." :
+      var minText = wd === 6 ? "Flat Saturday? Do only the DSA (" + (sd.date < REPLAN_START ? "both days' problems" : "today's problems") + ", 3-line notes). The topics move to Sunday afternoon; everything else waits." :
         wd === 0 ? "Flat Sunday? Do only the revisions due and the mock (or the checkpoint). Anything else from this weekend drops; don't push it onto Monday." :
           "Minimum day? Do the DSA block (revisions due, one problem, a 3-line note) and the post. Nothing else is required.";
       var mn = document.createElement("li"); mn.className = "minline"; mn.textContent = minText + (chalDay(sd.date) ? " During the 15-day JS challenge, do that day's challenge too: it has no spare days." : ""); ul.appendChild(mn);
@@ -2330,7 +2476,7 @@
         if (sd.groups.length > 1) { var gh = document.createElement("li"); gh.className = "grp"; gh.textContent = g.label; ul.appendChild(gh); }
         g.tasks.forEach(function (tk) {
           var k = skey(sd, i), id = "cbs-" + sd.n + "-" + i;
-          ul.appendChild(taskLi(tk, id, !!ticks[k], sd.work, function (e) { if (e.target.checked) ticks[k] = true; else delete ticks[k]; save(); render(); }));
+          ul.appendChild(taskLi(tk, id, !!ticks[k], sd.work, function (e) { if (e.target.checked) ticks[k] = true; else delete ticks[k]; save(); render(); }, (MOVED_NOTES[sd.date] || {})[i]));
           i++;
         });
       });
@@ -2470,7 +2616,7 @@
       var today = todayISO(), tp = document.getElementById("today-panels"); tp.innerHTML = "";
       var due = QS.filter(function (q) { return isDue(rec(q.lc)); });
       var mcDue = mcList().filter(mcIsDue);
-      var fresh = QS.filter(function (q) { if (!q.day) return false; var d = ALL[q.day - 1].date; return diffDays(d, today) >= 0 && rec(q.lc).st === "NEW"; });
+      var fresh = QS.filter(function (q) { if (!q.day) return false; var d = lcDate(q); return d && diffDays(d, today) >= 0 && rec(q.lc).st === "NEW"; });
       var total = due.length + mcDue.length;
       var p1 = document.createElement("div"); p1.className = "box" + (total ? " hot" : ""); p1.innerHTML = "<h2>Revise today</h2>";
       var s1 = document.createElement("p"); s1.className = "sub";
@@ -2522,7 +2668,7 @@
           var a = document.createElement("a"); a.href = link(q); a.target = "_blank"; a.rel = "noopener"; a.textContent = q.title;
           var d = document.createElement("span"); d.className = "diff " + q.diff; d.textContent = DIFF[q.diff];
           tt.appendChild(lc); tt.appendChild(a); tt.appendChild(d); main.appendChild(tt);
-          var m = document.createElement("div"); m.className = "qm"; m.appendChild(document.createTextNode(q.day ? "Plan: Day " + q.day + " (" + fmtShort(ALL[q.day - 1].date) + ")" : "Off plan"));
+          var m = document.createElement("div"); m.className = "qm"; m.appendChild(document.createTextNode(lcPlan(q)));
           var wt = whenText(r);
           if (wt) {
             m.appendChild(document.createTextNode(". ")); var sp = document.createElement("span"); if (wt.hot) sp.className = "due-now"; sp.textContent = wt.t; m.appendChild(sp);
