@@ -1174,7 +1174,8 @@
         <h2>Every day in the sprint</h2>
         <div class="sched">
           <b>6:00</b><span>DSA, 2 hours: revisions due first (day 1, day 3, day 7 recall), then today's problems</span>
-          <b>Until 10 Jan</b><span>6:00 is the JS challenge, DSA moves to 7:30</span>
+          <b>Until 10 Jan</b><span>6:00 is the JS challenge, DSA moves to 7:30. From 30 Dec the last task is a 25-minute
+            TypeScript chapter</span>
           <b>9:00</b><span>Topic: LLD and design principles, HLD or database internals from the tracker day</span>
           <b>10:30</b><span>ChaiCode Labs, 90 minutes: AI chapters first, then JS/TS</span>
           <b>12:00</b><span>Post on LinkedIn and X: teach one thing you learned today, in English</span>
@@ -1897,7 +1898,7 @@
     }
     function labLeft(q, st) { var out = []; for (var j = st.i; j < q.length; j++) { var c = j === st.i && st.ch != null ? st.ch : q[j][2]; out.push(q[j][0] + (c > 1 ? " from ch " + c : "")); } return out; }
     /* ---------- build the 90 days ---------- */
-    var START = "2026-10-15", ALL = [], DAYOF = {}, LAB_JS_LEFT = [];
+    var START = "2026-10-15", ALL = [], DAYOF = {};
     (function () {
       var qi = { js: 0, react: 0, node: 0, fri: 0, des: 0, hld: 0, build: 0, build2: 0, mock: 0, story: 0, def: 0, co: 0, chai: 0 };
       var dq = [0, 0, 0], sq = [0, 0, 0], ni = 0;
@@ -1990,8 +1991,7 @@
         day.dsa.forEach(function (lc) { DAYOF[lc] = idx; });
         ALL.push(day);
       }
-      LAB_JS_LEFT = labLeft(LAB_JS, labJs);
-      var lLeft = labLeft(LAB_AI, labAi).concat(LAB_JS_LEFT);
+      var lLeft = labLeft(LAB_AI, labAi).concat(labLeft(LAB_JS, labJs));
       if (lLeft.length) { var last = ALL[ALL.length - 1]; last.tasks.push(t("lab", "ChaiCode Labs after Day 90: keep the same daily slot until the path is done", "Still to do: " + lLeft.join("; ") + ".")); }
     })();
 
@@ -2047,7 +2047,7 @@
     }
 
     /* ---------- ChaiCode Labs 15-day JavaScript challenge, 27 Dec 2026 to 10 Jan 2027 ----------
-       It takes the JS/TS half of the lab block for those days. The paused JS/TS lab chapters continue from 11 Jan. */
+       It takes the JS/TS half of the lab block for those days. The re-plan below gives the lab blocks from 11 Jan their JS/TS chapters. */
     var CHAL_URL = "https://labs.chaicode.com/challenge/javascript-journey-in-fifteen-days";
     var CHAL_START = "2026-12-27", CHAL_END = "2027-01-10";
     var CHAL_CH = ["Pipelines", "Immutable paths", "Undo and redo", "Retry with back-off", "Task pool", "Schema validator", "Log streams", "Produce", "Signals", "A filter language", "Test runner", "Bundler", "Keyed list diff", "Hooks runtime", "Tiny Redis"];
@@ -2061,7 +2061,7 @@
     }
 
     var RANK = { dsa: 1, des: 2, hld: 2, db: 2, js: 2, react: 2, lab: 3, post: 4, apps: 5, def: 6, build: 7 };
-    var SDAYS = [], SDAY_OF = {}, CHAL_LEFT = [];
+    var SDAYS = [], SDAY_OF = {};
     (function buildSprint() {
       function dayN(i) { return ALL[i - 1]; }
       function shortTopic(s) { var c = s.indexOf(":"); return c > 0 && c < 40 ? s.slice(0, c) : s; }
@@ -2125,16 +2125,14 @@
         sd.work = sd.idxs.some(function (i) { return dayN(i).kind === "work"; });
         sd.focus = focus.join(" · ");
       });
-      /* pause the JS/TS lab chapters during the challenge, then continue them in the same order */
-      var SEP = " \u00b7 JS/TS: ", queue = [], labs = [];
-      SDAYS.forEach(function (sd) { if (sd.date >= CHAL_START) sd.tasks.forEach(function (x) { if (x.k === "lab" && x.title.indexOf(SEP) > 0) { labs.push([sd, x]); queue.push(x.title.split(SEP)[1]); } }); });
-      labs.forEach(function (p) {
-        var ai = p[1].title.split(SEP)[0];
-        if (chalDay(p[0].date)) { p[1].title = ai; p[1].note = "The JS/TS half of this block is the 15-day challenge until 10 Jan. " + p[1].note.replace("AI chapters first while you're fresh, then the JS/TS ones. ", ""); }
-        else p[1].title = ai + (queue.length ? SEP + queue.shift() : "");
+      /* during the challenge the lab block holds only its AI half; the JS/TS chapters are placed by the re-plan below */
+      var SEP = " \u00b7 JS/TS: ";
+      SDAYS.forEach(function (sd) {
+        if (chalDay(sd.date)) sd.tasks.forEach(function (x) {
+          if (x.k !== "lab" || x.title.indexOf(SEP) < 0) return;
+          x.title = x.title.split(SEP)[0]; x.note = "The JS/TS half of this block is the 15-day challenge until 10 Jan. " + x.note.replace("AI chapters first while you're fresh, then the JS/TS ones. ", "");
+        });
       });
-      CHAL_LEFT = queue;
-      if (queue.length) SDAYS.forEach(function (sd) { sd.tasks.forEach(function (x) { if (x.k === "lab" && /after Day 90/.test(x.title)) x.note += " Also paused for the JS challenge: " + queue[0] + " up to " + queue[queue.length - 1] + "."; }); });
     })();
 
     /* ---------- re-plan of 28 Dec 2026 ----------
@@ -2173,9 +2171,14 @@
       "2027-01-17": ["mock", "React mock: autocomplete in 60 minutes", "Score it on the rubric in the Interview map tab."],
       "2027-01-18": ["dsa", [162, 20]]
     };
-    var DSA_WAITING = [], LAB_WAITING = [], LC_DATE = { 278: "dropped" };
+    /* change of 29 Dec 2026: TypeScript comes earlier. One chapter a day at the very end of each day (so no saved tick moves; days up to 29 Dec stay as they are),
+       then the JS/TS half of the lab blocks holds the rest of TypeScript, then JavaScript from ch 29 (ch 21 to 28 are on 24 to 26 Dec). */
+    var TS_START = "2026-12-30", TS_NOTE = "Skip this first on a heavy day. The JS challenge and Agents come before it.";
+    var LAB_JS_NEXT = [["TypeScript for real code", 36, diffDays(TS_START, REPLAN_QUEUE) + 1], ["JavaScript, inside out", 51, 29], ["TypeScript traps", 16, 1]];
+    T.ts = { label: "TypeScript lab, 25 min", color: T.lab.color, time: "" };
+    var LAB_JS_WAITING = [], DSA_WAITING = [], LAB_WAITING = [], LC_DATE = { 278: "dropped" };
     (function replan() {
-      var SEP = " \u00b7 JS/TS: ", queue = [], extraOver = [], evalsRag = { i: 0, ch: null }, labs = LAB_AI.slice(2);
+      var queue = [], extraOver = [], evalsRag = { i: 0, ch: null }, jsTs = { i: 0, ch: null }, labs = LAB_AI.slice(2);
       function lcsOf(x) { return x.k === "dsa" ? (x.title.match(/LC \d+/g) || []).map(function (m) { return +m.slice(3); }) : []; }
       function dsaTask(lcs, prefix) {
         var pats = [], nl = lcs.map(function (lc) { if (pats.indexOf(Q[lc][3]) < 0) pats.push(Q[lc][3]); return NSLUG[lc]; }).filter(Boolean);
@@ -2231,13 +2234,14 @@
           sd.groups.forEach(function (g) {
             g.tasks.forEach(function (x) {
               if (x.k !== "lab" || !/^AI: /.test(x.title)) return;
-              var js = x.title.split(SEP)[1], ai = first ? labTake(labs, evalsRag, LAB_MAX) : ""; first = false;
+              var js = labTake(LAB_JS_NEXT, jsTs, LAB_JS_PER_DAY), ai = first ? labTake(labs, evalsRag, LAB_MAX) : ""; first = false;
               x.title = [ai && "AI: " + ai, js && "JS/TS: " + js].filter(Boolean).join(" \u00b7 ");
               if (!ai) x.note = x.note.replace("AI chapters first while you're fresh, then the JS/TS ones. ", "");
             });
           });
         }
         if (cu) sd.groups.push({ label: "Catch-up from 26 and 27 Dec", tasks: [cu] });
+        if (before && sd.date >= TS_START) sd.groups.push({ label: "Last task of the day", tasks: [t("ts", "TypeScript for real code ch " + (diffDays(TS_START, sd.date) + 1), TS_NOTE)] });
         sd.groups.forEach(function (g) {
           g.tasks.forEach(function (x) {
             if (x.k !== "free") return;
@@ -2258,8 +2262,9 @@
       });
       DSA_WAITING = queue; queue.forEach(function (lc) { LC_DATE[lc] = "waiting"; });
       LAB_WAITING = labLeft(labs, evalsRag);
+      LAB_JS_WAITING = LAB_JS_NEXT.slice(jsTs.i).map(function (lab, n) { return lab[0] + " ch " + (n === 0 && jsTs.ch || lab[2]) + " to " + lab[1]; });
       days[days.length - 1].tasks.forEach(function (x) {
-        if (x.k === "lab" && /after Day 90/.test(x.title)) x.note = x.note.replace(/^Still to do: .*?\.(?= Also paused|$)/, "Still to do: " + LAB_WAITING.concat(LAB_JS_LEFT).join("; ") + ".");
+        if (x.k === "lab" && /after Day 90/.test(x.title)) x.note = "Still to do: " + LAB_WAITING.concat(LAB_JS_WAITING).join("; ") + ".";
       });
     })();
     /* the date a DSA problem is planned for now, or null when it has none */
@@ -2403,11 +2408,13 @@
         "Revision days 81 and 88: their story practice moved to Sun 24 Jan and Sun 31 Jan.",
         "Voice Interviewer build tasks are dropped (you moved to improving your existing products). NewCode eval tasks are already built (eval runner, tracing, model comparison, CI), so they're gone too.",
         "Design principles and LLD no longer use Start.dev: each lesson says what to cover, and Claude teaches it with an exercise and a review.",
-        "27 Dec to 10 Jan: the 15-day JavaScript challenge replaces the JS/TS half of the lab block. Those lab chapters continue from 11 Jan, and " + CHAL_LEFT.length + " blocks of them move past 31 Jan.",
+        "27 Dec to 10 Jan: the 15-day JavaScript challenge replaces the JS/TS half of the lab block. That half comes back on 11 Jan.",
+        "Change of 29 Dec: TypeScript comes earlier. TypeScript for real code ch 1 to 12 run from 30 Dec to 10 Jan, one 25-minute chapter as the last task of each day, the first thing to skip on a heavy day. From 11 Jan the JS/TS half of the lab block holds ch 13 to 36, done on 22 Jan, then JavaScript, inside out from ch 29.",
         "New every day except Sunday: a 90-minute freelance block. Week 1 builds the profiles, then it's proposals.",
         "Re-plan of 28 Dec: until 10 Jan the JS challenge comes first, with one Agents chapter (two on 2 Jan) and at most 2 DSA problems a day. From 11 Jan: catch-up tasks, Evals then RAG at most 2 chapters a day, and at most 3 DSA problems a day.",
         "Not placed by 31 Jan, DSA (" + DSA_WAITING.length + "): " + DSA_WAITING.map(qName).join(", ") + ".",
         "Not placed by 31 Jan, AI labs: " + LAB_WAITING.join("; ") + ".",
+        "Not placed by 31 Jan, JS/TS labs: " + LAB_JS_WAITING.join("; ") + ". JavaScript, inside out ch 21 to 28 stay on 24 to 26 Dec: any you didn't finish wait here too.",
         "Weekends are lighter than two full days: on Saturday the second day's lab and resume defense are optional, and on a checkpoint Sunday the weekly mock is optional.",
         "Flat weekend rule: Saturday's minimum is the DSA, Sunday's is the revisions and the mock. What's left from the weekend drops; it never piles onto Monday. Two flat weekends in a row means the plan is wrong, not you: tell Claude and we cut it.",
         "Slip budget: if the sprint runs a few days past 31 Jan, that's fine. Applications and interviews run from today and don't wait for day 90."].forEach(function (x) { var li = document.createElement("li"); li.textContent = x; mu.appendChild(li); });
